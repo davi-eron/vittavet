@@ -98,6 +98,7 @@ tbody tr:last-child td{border-bottom:0}
 .actions{display:flex;gap:6px;flex-wrap:wrap}
 .filter{display:flex;align-items:center;gap:7px;max-width:310px;color:var(--muted);width:100%}
 .filter input{min-width:0}
+.list-toolbar select{width:auto;max-width:100%}
 label{font-weight:650;font-size:13px;display:grid;gap:7px}
 input,textarea,select{width:100%;border:1px solid #d6e1d8;border-radius:8px;background:white;color:#20322a;padding:10px 11px;font-size:14px}
 textarea{resize:vertical;min-height:80px}
@@ -124,6 +125,93 @@ dialog::backdrop{background:#102c23a0}
 .post form input{min-width:0}
 .comment{background:#f5f8f5;border-radius:8px;padding:9px 11px;font-size:13px}
 .liked{color:#a13951!important}
+
+.case-study {
+  --forest:#112f35;
+  --green:#17665f;
+  --muted:#526763;
+  --line:#dce7e3;
+  --lime:#f2cf8c;
+  color:#172e30;
+  background:#f2f6f3;
+}
+.case-study .brand{gap:11px;font-size:19px;line-height:1.1;letter-spacing:-.045em}
+.case-study .brand small{margin-top:5px;letter-spacing:.1em}
+.case-study .mark{background:#f2cf8c;color:#183c40}
+.case-study .mark svg{width:27px;height:27px;fill:none;stroke:currentColor}
+.case-study .login{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:100svh}
+.case-study .login-art {
+  background:linear-gradient(0deg,#102e35 2%,#102e35e8 19%,#102e3555 55%,#12303938 76%,#112f35a8),
+    #173e42 url('/casa-hero.webp') 90% 48%/cover no-repeat;
+  padding:clamp(36px,5.5vw,80px);
+}
+.case-study .login-art .brand{font-size:25px;width:fit-content}
+.case-study .login-art small{color:#deece6}
+.case-study .login-art h1 {
+  font-family:Georgia,serif;
+  font-size:clamp(43px,5.5vw,80px);
+  letter-spacing:-.065em;
+  font-weight:400;
+  max-width:9em;
+}
+.case-study .login-art p{color:#e7f0ed;margin-top:13px}
+.case-study .login-pane{background:#fbfcf9;padding:38px clamp(23px,5vw,60px)}
+.case-study .login-pane h2{margin-top:12px;font-size:clamp(27px,3vw,38px)}
+.case-study .login-pane form{width:min(100%,425px);gap:16px}
+.demo-tag{display:inline-block;padding:5px 9px;border-radius:6px;background:#faedd3;color:#664512;font-size:11px;font-weight:750;white-space:nowrap}
+.demo-note{font-size:12px;color:var(--muted)}
+.demo-access{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.demo-access .btn{padding:8px;font-size:12px;min-height:42px}
+.case-study .sidebar{background:#112f35;color:#f6fbf7;border-right:0}
+.case-study .sidebar .brand{margin:4px 2px 38px}
+.case-study .sidebar .brand small,.case-study .profile small{color:#b6cbc5}
+.case-study .sidebar .nav-title{color:#a6c3bb}
+.case-study .nav a{color:#e0eeea}
+.case-study .nav a:hover,.case-study .nav a[aria-current]{background:#26534f;color:#fff}
+.case-study .nav a[aria-current] svg{color:#f2cf8c}
+.case-study .profile{border-color:#3a595d}
+.case-study .sidebar .icon-button{background:#1c4247;border-color:#3a595d;color:#e0eeea}
+.case-study .sidebar .icon-button:hover{background:#2f5556}
+.case-study .avatar,.case-study .tile-icon{background:#e1f0e9;color:#145d54}
+.case-study .stat:nth-child(2) .tile-icon{background:#e4edf7;color:#39618b}
+.case-study .stat:nth-child(3) .tile-icon{background:#eee8f5;color:#634a8b}
+.case-study .stat:nth-child(4) .tile-icon{background:#fff1dd;color:#8e561f}
+.case-study .btn:hover{background:#11534e}
+.case-study .btn.light{color:#24362e}
+.case-study .btn.light:hover{background:#ffe4ad}
+.case-study .btn.soft{background:#f1f7f3;color:#255c52}
+.case-study .btn.soft:hover{background:#e2eee7}
+.case-study .btn.danger:hover{background:#fae9e4}
+.case-study :focus-visible{outline-color:#187870}
+.case-study .hero {
+  min-height:202px;
+  align-items:center;
+  background:#15383f;
+  padding:25px 29px;
+}
+.case-study .hero::before {
+  content:"";
+  position:absolute;
+  inset:0 0 0 35%;
+  background:linear-gradient(90deg,#15383f 3%,#15383f39 41%,transparent 67%),url('/casa-hero.webp') right 44%/cover no-repeat;
+}
+.case-study .hero h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(28px,3.5vw,43px);line-height:1.06}
+.case-study .hero p{color:#dfefe9}
+.case-study .card{box-shadow:0 3px 16px #12363c07}
+.case-study .pill[data-status="Confirmada"]{background:#dff2e9;color:#165b4a}
+.case-study .pill[data-status="Solicitada"],.case-study .pill.low{background:#faedd3;color:#664512}
+
 @media(max-width:1000px){.app-shell{grid-template-columns:195px minmax(0,1fr)}.topbar,.workspace{padding-left:20px;padding-right:20px}.sidebar .brand{margin-left:3px}.panels{grid-template-columns:1fr}.stat{padding:13px}}
 @media(max-width:720px){.login{grid-template-columns:1fr}.login-art{min-height:280px;padding:25px;gap:35px}.login-art h1{font-size:43px}.login-art p{margin-top:10px}.login-pane{padding:28px 24px 42px}.app-shell{display:block}.sidebar{display:none;position:fixed;inset:0 auto 0 0;height:auto;width:225px;box-shadow:0 0 0 100vmax #132f2566}.sidebar.open{display:flex}.menu-toggle{display:inline-grid}.topbar{height:58px}.workspace{padding-top:21px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:21px}.hero .decor{right:-20%;bottom:-100%}.heading{align-items:start}.crumb .muted,.crumb .separator{display:none}}
 @media(max-width:390px){.heading{flex-wrap:wrap}.top-actions .avatar{display:none}.panel-head{flex-wrap:wrap}.post form{align-items:stretch;flex-direction:column}}
+@media(max-width:720px){
+  .case-study .login{grid-template-columns:1fr}
+  .case-study .login-art{padding:24px;min-height:300px;background-position:70% 43%}
+  .case-study .login-art h1{max-width:9.5em;font-size:42px}
+  .case-study .login-art p{max-width:28ch;font-size:13px}
+  .case-study .login-pane{padding:27px 22px 35px}
+  .case-study .hero{padding:19px}
+  .case-study .hero::before{inset:0 0 0 24%;background-image:linear-gradient(90deg,#15383f 3%,#15383f9c 42%,#15383f45),url('/casa-hero.webp')}
+  .case-study .hero p{max-width:28ch}
+  .list-toolbar{flex-wrap:wrap}
+}

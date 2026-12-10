@@ -21,7 +21,7 @@ const fields = {
   users: [['name','Nome'],['email','E-mail','email'],['role','Perfil','role'],['password','Senha','password']]
 };
 const singular = { pets: 'animal', stock: 'item', users: 'usuário' };
-let user, active, records = [], revision = 0, noticeTimer;
+let demo, user, active, records = [], revision = 0, noticeTimer;
 
 function escape(value = '') {
   return String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
@@ -41,7 +41,8 @@ async function api(path, method = 'GET', body) {
 }
 
 const admin = () => user?.role === 'admin';
-const brand = () => '<div class="brand"><span class="mark">' + icon('paw') + '</span><span>VittaVet<small>Clínica veterinária</small></span></div>';
+const brand = () => `<div class="brand"><span class="mark">${icon(demo ? 'house' : 'paw')}</span>
+  <span>${demo ? 'Casa dos Animais<small>Parelhas · RN</small>' : 'VittaVet<small>Clínica veterinária</small>'}</span></div>`;
 const initials = name => name.trim().split(/\s+/).slice(0,2).map(part => part[0]).join('').toUpperCase();
 const avatar = name => '<span class="avatar" aria-hidden="true">' + escape(initials(name)) + '</span>';
 const decor = '<div class="decor" aria-hidden="true">' + icon('paw') + '</div>';
@@ -64,11 +65,19 @@ function showLogin() {
   dialog.close();
   app.setAttribute('aria-busy', 'false');
   app.innerHTML = `<main class="login"><section class="login-art">${brand()}
-    <div><h1>Cuidado que aproxima.</h1><p>Acesse a agenda e a comunidade da clínica em um só lugar.</p></div>${decor}
-    </section><section class="login-pane"><form id="login"><div><h2>Entre na sua conta</h2><p class="muted">Use as credenciais fornecidas pela clínica.</p></div>
+    <div class="login-intro"><h1>${demo ? 'Cuidado que começa em casa.' : 'Cuidado que aproxima.'}</h1>
+    <p>${demo ? 'Gestão veterinária, pet shop e comunidade de tutores em Parelhas.' : 'Acesse a agenda e a comunidade da clínica em um só lugar.'}</p></div>${demo ? '' : decor}
+    </section><section class="login-pane"><form id="login"><div>
+    ${demo ? '<span class="demo-tag">Demonstração acadêmica</span>' : ''}
+    <h2>Entre na sua conta</h2><p class="muted">${demo ? 'Escolha um perfil de teste para explorar o sistema.' : 'Use as credenciais fornecidas pela clínica.'}</p></div>
+    ${demo ? `<div class="demo-access">
+      ${button('Acessar como gestor', 'demo-login', '', 'grid', 'data-role="admin"')}
+      ${button('Acessar como tutor', 'demo-login', 'soft', 'paw', 'data-role="tutor"')}
+    </div>` : ''}
     <label>E-mail<input name="email" type="email" autocomplete="username" placeholder="voce@exemplo.com" required maxlength="120"></label>
     <label>Senha<input name="password" type="password" autocomplete="current-password" placeholder="Sua senha" required maxlength="128"></label>
-    <button class="btn">Entrar ${icon('arrow')}</button><p class="error" role="alert" hidden></p></form></section></main>`;
+    <button type="submit" class="btn ${demo ? 'soft' : ''}">Entrar ${icon('arrow')}</button>
+    <p class="error" role="alert" hidden></p>${demo ? '<small class="demo-note">Estudo de caso independente com dados simulados.</small>' : ''}</form></section></main>`;
 }
 
 function renderShell(options) {
@@ -80,7 +89,7 @@ function renderShell(options) {
         <button type="button" class="icon-button" data-action="logout" aria-label="Sair" title="Sair">${icon('exit')}</button></div>
     </aside>
     <div><header class="topbar"><div class="crumb"><button type="button" class="icon-button menu-toggle" data-action="menu" aria-label="Abrir menu" aria-expanded="false">${icon('menu')}</button><span class="muted">${role}</span><span class="separator" aria-hidden="true">/</span><strong>${screens[active][0]}</strong></div>
-      <div class="top-actions">${admin() ? `<button type="button" class="icon-button" data-action="notifications" aria-label="Notificações" title="Notificações">${icon('bell')}<span class="count" hidden></span></button>` : ''}${avatar(user.name)}</div>
+      <div class="top-actions">${demo ? '<span class="demo-tag">Demonstração</span>' : ''}${admin() ? `<button type="button" class="icon-button" data-action="notifications" aria-label="Notificações" title="Notificações">${icon('bell')}<span class="count" hidden></span></button>` : ''}${avatar(user.name)}</div>
     </header><main class="workspace" id="content"><p class="muted">Carregando…</p></main></div></div>`;
 }
 
@@ -120,7 +129,7 @@ function dashboard(data) {
     ['users', data.tutors, 'Tutores cadastrados'], ['box', data.low.length, 'Itens com estoque baixo']
   ];
   return heading('dashboard', button('Nova consulta', 'schedule', '', 'plus'), dates.format(new Date())) +
-    `<section class="hero"><div><h2>Olá, ${escape(user.name.split(' ')[0])}!</h2><p>Confira os próximos atendimentos e as reposições que precisam de atenção.</p>${link('Abrir agenda', 'appointments', 'light')}</div>${decor}</section>
+    `<section class="hero"><div><h2>${demo ? 'A rotina da casa, em dia.' : 'Olá, ' + escape(user.name.split(' ')[0]) + '!'}</h2><p>Confira os próximos atendimentos e as reposições que precisam de atenção.</p>${link('Abrir agenda', 'appointments', 'light')}</div>${demo ? '' : decor}</section>
     <section class="stats" aria-label="Indicadores">${stats.map(([glyph, count, label]) => `<div class="card stat"><span class="tile-icon">${icon(glyph)}</span><strong>${count}</strong><small>${label}</small></div>`).join('')}</section>
     <div class="panels"><section class="card"><div class="panel-head"><div><h2>Próximos atendimentos</h2><p>Consultas solicitadas e confirmadas</p></div>${link('Ver agenda', 'appointments', 'soft')}</div>
     ${data.upcoming.length ? '<div class="rows">' + data.upcoming.map(row => `<div class="row"><span class="tile-icon">${icon('calendar')}</span><div class="row-info"><strong>${escape(row.pet_name)}</strong><small>${escape(row.owner_name)} · ${localTime(row.scheduled_at)}</small></div>${statusPill(row.status)}</div>`).join('') + '</div>' : empty('calendar', 'Nenhum atendimento futuro', 'As próximas consultas aparecem aqui.')}
@@ -132,9 +141,15 @@ function dashboard(data) {
 function listing(page, data) {
   const add = page === 'appointments' ? button(admin() ? 'Nova consulta' : 'Solicitar consulta', 'schedule', '', 'plus')
     : admin() ? button('Adicionar ' + singular[page], 'create', '', 'plus') : '';
-  return heading(page, add) + `<section class="card"><div class="panel-head">
+  const groups = {
+    stock: ['category', 'Todas as categorias', categories],
+    appointments: ['status', 'Todos os status', ['Solicitada', 'Confirmada', 'Concluída', 'Cancelada']]
+  }[page];
+  const select = groups ? `<select id="group-filter" data-field="${groups[0]}" aria-label="${groups[1]}">
+    ${option('', groups[1], '')}${groups[2].map(value => option(value, value)).join('')}</select>` : '';
+  return heading(page, add, page === 'pets' && !admin() ? 'Consulte os animais cadastrados na sua conta.' : screens[page][2]) + `<section class="card"><div class="panel-head list-toolbar">
     <label class="filter">${icon('search')}<input type="search" id="filter" aria-label="Buscar registros" placeholder="Buscar registros"></label>
-    </div><div id="results">${table(page, data)}</div></section>`;
+    ${select}</div><div id="results">${table(page, data)}</div></section>`;
 }
 
 function table(page, data) {
@@ -162,7 +177,7 @@ function table(page, data) {
 }
 
 function community(data) {
-  return heading('posts') + `<div class="feed"><form id="post" class="card post">
+  return heading('posts', admin() ? '' : button('Solicitar consulta', 'schedule', '', 'calendar')) + `<div class="feed"><form id="post" class="card post">
     <label>Nova publicação<textarea name="body" placeholder="Compartilhe uma novidade com a comunidade" required maxlength="1000"></textarea></label>
     <div><button class="btn">Publicar</button></div><p class="error" role="alert" hidden></p></form>
     ${data.length ? data.map(post => `<article class="card post">
@@ -312,6 +327,13 @@ document.addEventListener('click', async event => {
     if (action === 'menu') {
       const open = app.querySelector('.sidebar').classList.toggle('open');
       trigger.setAttribute('aria-expanded', String(open));
+    } else if (action === 'demo-login' && demo) {
+      const form = document.querySelector('#login');
+      if (!form.querySelector('button[type="submit"]').disabled) {
+        form.elements.email.value = demo[trigger.dataset.role];
+        form.elements.password.value = demo.password;
+        form.requestSubmit();
+      }
     } else if (action === 'close') dialog.close();
     else if (action === 'logout') {
       await api('logout','POST',{});
@@ -354,16 +376,24 @@ document.addEventListener('click', async event => {
 });
 
 document.addEventListener('input', event => {
-  if (event.target.id !== 'filter') return;
+  if (!['filter', 'group-filter'].includes(event.target.id)) return;
   const normalize = value => String(value).normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
-  const query = normalize(event.target.value.trim());
-  const matches = records.filter(row => Object.values(row).some(value => normalize(value).includes(query)));
+  const query = normalize(document.querySelector('#filter').value.trim());
+  const group = document.querySelector('#group-filter');
+  const matches = records.filter(row => (!group?.value || row[group.dataset.field] === group.value) &&
+    Object.values(row).some(value => normalize(value).includes(query)));
   document.querySelector('#results').innerHTML = table(active, matches);
 });
 
 window.addEventListener('hashchange', () => { dialog.close(); route(); });
 setInterval(updateBadge, 10000);
 try {
+  ({ demo } = await api('config'));
+  if (demo) {
+    document.body.classList.add('case-study');
+    document.title = 'Casa dos Animais Parelhas | Demonstração';
+    document.querySelector('meta[name="theme-color"]').content = '#112f35';
+  }
   user = await api('me');
   await route();
 } catch { showLogin(); }

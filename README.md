@@ -2,6 +2,27 @@
 
 Sistema web para organizar a rotina de uma clínica veterinária e conectar a equipe aos tutores. A interface foi criada do zero em HTML, CSS e JavaScript. O servidor usa Node.js e o banco embarcado SQLite.
 
+## Demonstração para a Casa dos Animais Parelhas
+
+Na pasta do projeto, execute `npm.cmd run demo` no Windows ou `npm run demo` no macOS e no Linux. Abra [http://127.0.0.1:3001](http://127.0.0.1:3001) e escolha **Acessar como gestor** ou **Acessar como tutor**. Deixe o terminal aberto durante a apresentação.
+
+O cenário inclui uma conta de gestão, oito tutores, nove animais, 18 itens de estoque, nove agendamentos e quatro publicações com comentários e curtidas. Todos os registros são fictícios. O SQLite da demonstração é carregado em memória e recriado a cada início, com datas calculadas para o dia. O modo normal segue usando `data/clinic.sqlite`.
+
+### Roteiro para apresentar ao professor
+
+1. **Abra como gestor.** Mostre os atendimentos dos próximos dias e os quatro alertas de estoque. Na tela de estoque, filtre por **Higiene** e mostre o tapete higiênico com saldo zero.
+2. **Passe ao tutor.** Abra a mesma URL em uma janela anônima, escolha **Acessar como tutor** e solicite um retorno para a gata Nina em um horário futuro livre.
+3. **Confirme como gestor.** Na primeira janela, abra o sino quando chegar a nova solicitação, selecione a consulta da Nina e confirme. No portal de Mariana, abra **Agendamentos** para mostrar o status atualizado.
+4. **Mostre o vínculo com o cliente.** Abra **Comunidade** e demonstre uma curtida ou comentário. Finalize com a proposta comercial: centralizar agenda, estoque, cadastro e contato com os tutores.
+
+Estudo acadêmico independente baseado em um estabelecimento de Parelhas/RN. A identidade proposta e a imagem ilustrativa foram criadas para a demonstração. [Referência local no inventário municipal](https://www.visiteparelhas.parelhas.rn.gov.br/INVENTARIOTURISTICOPARELHAS.pdf#page=136)
+
+### Imagem da demonstração
+
+O arquivo [public/casa-hero.webp](public/casa-hero.webp) foi criado com a ferramenta integrada ImageGen, com o seguinte prompt.
+
+> Use case: photorealistic-natural. Create a warm, premium editorial photograph for the Portuguese-language login and dashboard of an academic veterinary pet shop demo in Parelhas, Brazilian Seridó. A friendly caramel-colored mixed-breed Brazilian dog with softly floppy ears sitting close to a calm cream tabby cat, both facing camera at eye level. Head and shoulders framed fully with margin at the top, animals clustered on the right-hand side and visible together in a crop centered around the right half. Sunlit warm sand-colored plaster background with an understated deep petrol teal wall or trim, indoor soft window light, beautiful realistic fur, boutique veterinary wellness atmosphere. Wide landscape composition, natural photographic detail. Left third is soft dark petrol negative space suitable for HTML overlay. No lettering, no signage, no logos, no people, no watermarks. Invent an illustrative scene, leave all interface elements out.
+
 ## Iniciar na clínica
 
 Requer **Node.js 22.13 ou superior**. O projeto usa módulos nativos e dispensa instalação de dependências.

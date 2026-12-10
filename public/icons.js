@@ -1,4 +1,5 @@
 const paths = {
+  house: '<path d="M3 10.2 12 3l9 7.2v9a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 19.2Z"/><circle cx="9" cy="12" r=".85"/><circle cx="12" cy="10.5" r=".85"/><circle cx="15" cy="12" r=".85"/><path d="M9.3 16.4c0-.9 1.6-2.4 2.7-2.4s2.7 1.5 2.7 2.4c0 1.1-1.2 1.3-2 .9a1.7 1.7 0 0 0-1.4 0c-.8.4-2 .2-2-.9Z"/>',
   paw: '<ellipse cx="5.2" cy="9" rx="2" ry="2.8" transform="rotate(-22 5.2 9)"/><ellipse cx="10" cy="5.8" rx="2" ry="2.8"/><ellipse cx="15.2" cy="5.8" rx="2" ry="2.8"/><ellipse cx="19.5" cy="9.4" rx="2" ry="2.8" transform="rotate(22 19.5 9.4)"/><path d="M6 17.7c0-2 4.1-6.4 6.4-6.4s6.4 4.4 6.4 6.4c0 2.6-2.4 3.1-4 2.3a5 5 0 0 0-4.8 0c-1.6.8-4 .3-4-2.3Z"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4m-7 8h2m3 0h2"/>',

@@ -4,10 +4,14 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
+import { demoAccounts, seedDemo } from './demo.js';
 
 const file = name => new URL(name, import.meta.url);
-if (!process.env.DB_PATH) mkdirSync(file('data/'), { recursive: true });
-const db = new DatabaseSync(process.env.DB_PATH || fileURLToPath(file('data/clinic.sqlite')));
+const demo = process.argv.includes('--demo');
+const dbPath = demo ? ':memory:' : process.env.DB_PATH;
+const sessionCookie = demo ? 'demo_session' : 'session';
+if (!dbPath) mkdirSync(file('data/'), { recursive: true });
+const db = new DatabaseSync(dbPath || fileURLToPath(file('data/clinic.sqlite')));
 db.exec(readFileSync(file('schema.sql'), 'utf8'));
 const all = (sql, ...args) => db.prepare(sql).all(...args);
 const get = (sql, ...args) => db.prepare(sql).get(...args);
@@ -17,7 +21,12 @@ function hashPassword(password, salt = randomBytes(16).toString('hex')) {
   return salt + ':' + scryptSync(password, salt, 64).toString('hex');
 }
 
-if (!get("SELECT id FROM users WHERE role = 'admin'")) {
+for (const service of ['Consulta clínica', 'Vacinação', 'Retorno', 'Exames']) {
+  run('INSERT OR IGNORE INTO services(name) VALUES (?)', service);
+}
+if (demo) {
+  seedDemo(db, hashPassword);
+} else if (!get("SELECT id FROM users WHERE role = 'admin'")) {
   const credentials = process.env.ADMIN_PASSWORD || randomBytes(12).toString('base64url');
   if (credentials.length < 8) throw new Error('ADMIN_PASSWORD precisa ter ao menos 8 caracteres.');
   const email = process.env.ADMIN_EMAIL || 'admin@vittavet.local';
@@ -25,9 +34,6 @@ if (!get("SELECT id FROM users WHERE role = 'admin'")) {
     'Administração', email, hashPassword(credentials), 'admin');
   console.log('Administrador inicial:', email);
   if (!process.env.ADMIN_PASSWORD) console.log('Senha inicial gerada:', credentials);
-}
-for (const service of ['Consulta clínica', 'Vacinação', 'Retorno', 'Exames']) {
-  run('INSERT OR IGNORE INTO services(name) VALUES (?)', service);
 }
 
 const fail = (status, message) => { throw Object.assign(new Error(message), { status }); };
@@ -161,7 +167,8 @@ async function api(req, res, path) {
   if (extra.length || (identifier && !/^\d+$/.test(identifier))) fail(404, 'Rota não encontrada.');
   const id = identifier ? Number(identifier) : 0;
   const b = ['POST', 'PUT', 'PATCH'].includes(method) ? await readBody(req) : {};
-  const token = req.headers.cookie?.match(/(?:^|;\s*)session=([a-f0-9]{64})(?:;|$)/)?.[1];
+  if (section === 'config' && method === 'GET' && !identifier) return { demo: demo ? demoAccounts : null };
+  const token = req.headers.cookie?.match(new RegExp('(?:^|;\\s*)' + sessionCookie + '=([a-f0-9]{64})(?:;|$)'))?.[1];
   if (section === 'login' && method === 'POST' && !id) {
     const email = required(b.email, 'e-mail');
     if (typeof b.password !== 'string' || !b.password.length || b.password.length > 128) fail(400, 'Confira o campo senha.');
@@ -172,7 +179,7 @@ async function api(req, res, path) {
     run('DELETE FROM sessions WHERE expires <= ?', Date.now());
     const key = randomBytes(32).toString('hex');
     run('INSERT INTO sessions VALUES (?,?,?)', tokenHash(key), user.id, Date.now() + 28800000);
-    res.setHeader('Set-Cookie', 'session=' + key + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800');
+    res.setHeader('Set-Cookie', sessionCookie + '=' + key + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800');
     return get(selectUser + ' WHERE id=?', user.id);
   }
   const user = token && get(`SELECT u.id,u.name,u.email,u.role FROM sessions s
@@ -183,7 +190,7 @@ async function api(req, res, path) {
   if (section === 'me' && method === 'GET') return user;
   if (section === 'logout' && method === 'POST') {
     run('DELETE FROM sessions WHERE token=?', tokenHash(token));
-    res.setHeader('Set-Cookie', 'session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
+    res.setHeader('Set-Cookie', sessionCookie + '=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
     return {};
   }
   if (section === 'users') {
@@ -259,7 +266,8 @@ const assets = {
   '/': ['index.html', 'text/html'],
   '/styles.css': ['styles.css', 'text/css'],
   '/app.js': ['app.js', 'text/javascript'],
-  '/icons.js': ['icons.js', 'text/javascript']
+  '/icons.js': ['icons.js', 'text/javascript'],
+  '/casa-hero.webp': ['casa-hero.webp', 'image/webp']
 };
 const server = createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -274,7 +282,7 @@ const server = createServer(async (req, res) => {
     }
     const asset = assets[path];
     if (!asset || req.method !== 'GET') fail(404, 'Página não encontrada.');
-    res.setHeader('Content-Type', asset[1] + '; charset=utf-8');
+    res.setHeader('Content-Type', asset[1] + (asset[1].startsWith('text/') ? '; charset=utf-8' : ''));
     res.end(readFileSync(file('public/' + asset[0])));
   } catch (error) {
     let message = error.status ? error.message : 'Erro interno.';
@@ -292,9 +300,10 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(Number(process.env.PORT ?? 3000), process.env.HOST || '0.0.0.0', () => {
+server.listen(Number(process.env.PORT ?? (demo ? 3001 : 3000)), demo ? '127.0.0.1' : process.env.HOST || '0.0.0.0', () => {
   const { port, address: host } = server.address();
-  console.log('Local: http://localhost:' + port);
+  console.log('Local: http://' + (demo ? '127.0.0.1' : 'localhost') + ':' + port);
+  if (demo) console.log('Demonstração Casa dos Animais. Use os botões de acesso na tela de login.');
   if (host === '0.0.0.0') {
     for (const addresses of Object.values(networkInterfaces())) {
       for (const address of addresses) {

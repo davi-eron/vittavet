@@ -2,8 +2,8 @@ import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-test('fluxo da clínica com administração e dois tutores', { timeout: 15000 }, async t => {
-  const server = spawn(process.execPath, ['server.js'], {
+async function launch(t, args = []) {
+  const server = spawn(process.execPath, ['server.js', ...args], {
     env: { ...process.env, PORT: '0', HOST: '127.0.0.1', DB_PATH: ':memory:', ADMIN_EMAIL: 'admin@test.local', ADMIN_PASSWORD: 'Test-admin-123' },
     stdio: ['ignore', 'pipe', 'inherit']
   });
@@ -12,7 +12,7 @@ test('fluxo da clínica com administração e dois tutores', { timeout: 15000 },
     let output = '';
     server.stdout.on('data', chunk => {
       output += chunk;
-      const match = output.match(/Local: (http:\/\/localhost:\d+)/);
+      const match = output.match(/Local: (http:\/\/(?:localhost|127\.0\.0\.1):\d+)/);
       if (match) resolve(match[1].replace('localhost', '127.0.0.1'));
     });
     server.on('error', reject);
@@ -30,12 +30,18 @@ test('fluxo da clínica com administração e dois tutores', { timeout: 15000 },
     return { result, cookie: response.headers.get('set-cookie')?.split(';')[0] };
   }
 
+  return { address, request };
+}
+
+test('fluxo da clínica com administração e dois tutores', { timeout: 15000 }, async t => {
+  const { address, request } = await launch(t);
   const html = await fetch(address);
   assert.equal(html.status, 200);
   assert.match(await html.text(), /VittaVet/);
   for (const file of ['app.js', 'styles.css', 'icons.js']) {
     assert.equal((await fetch(address + '/' + file)).status, 200);
   }
+  assert.deepEqual((await request('config')).result, { demo: null });
   await request('me', { status: 401 });
   await request('login', { method: 'POST', body: { email: 'admin@test.local', password: 'incorreta' }, status: 401 });
   const login = async (email, password) => (await request('login', { method: 'POST', body: { email, password } })).cookie;
@@ -88,4 +94,32 @@ test('fluxo da clínica com administração e dois tutores', { timeout: 15000 },
   await request(post, { cookie: other, method: 'DELETE', status: 403 });
   await request('users/' + joao.id, { cookie: admin, method: 'DELETE' });
   await request('me', { cookie: other, status: 401 });
+});
+
+test('demonstração da Casa dos Animais com dados e sessão independentes', { timeout: 15000 }, async t => {
+  const { address, request } = await launch(t, ['--demo']);
+  const { result: { demo } } = await request('config');
+  const login = async email => (await request('login', { method: 'POST', body: { email, password: demo.password } })).cookie;
+  const gestor = await login(demo.admin);
+  const tutora = await login(demo.tutor);
+  assert.match(gestor, /^demo_session=/);
+  assert.match(tutora, /^demo_session=/);
+  await request('me', { cookie: tutora.replace('demo_session=', 'session='), status: 401 });
+  const { result: dashboard } = await request('dashboard', { cookie: gestor });
+  assert.equal(dashboard.tutors, 8);
+  assert.equal(dashboard.pets, 9);
+  assert.equal(dashboard.low.length, 4);
+  assert.equal(dashboard.pending, 3);
+  assert.ok(dashboard.upcoming.length > 0);
+  assert.equal((await request('stock', { cookie: gestor })).result.length, 18);
+  assert.equal((await request('posts', { cookie: tutora })).result.length, 4);
+  assert.equal((await request('notifications', { cookie: gestor })).result.length, 3);
+  const { result: pets } = await request('pets', { cookie: tutora });
+  assert.deepEqual(pets.map(pet => pet.name), ['Luna', 'Nina']);
+  const { result: visits } = await request('appointments', { cookie: tutora });
+  assert.ok(visits.some(visit => visit.pet_name === 'Luna' && visit.status === 'Confirmada' && visit.services.includes('Vacinação')));
+  await request('stock', { cookie: tutora, status: 403 });
+  const image = await fetch(address + '/casa-hero.webp');
+  assert.equal(image.headers.get('content-type'), 'image/webp');
+  assert.ok((await image.arrayBuffer()).byteLength > 0);
 });
