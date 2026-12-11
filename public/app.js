@@ -42,7 +42,7 @@ async function api(path, method = 'GET', body) {
 
 const admin = () => user?.role === 'admin';
 const brand = () => `<div class="brand"><span class="mark">${icon(demo ? 'house' : 'paw')}</span>
-  <span>${demo ? 'Casa dos Animais<small>Parelhas · RN</small>' : 'VittaVet<small>Clínica veterinária</small>'}</span></div>`;
+  <span>Casa dos Animais<small>${demo ? 'Parelhas · RN' : 'Clínica veterinária'}</small></span></div>`;
 const initials = name => name.trim().split(/\s+/).slice(0,2).map(part => part[0]).join('').toUpperCase();
 const avatar = name => '<span class="avatar" aria-hidden="true">' + escape(initials(name)) + '</span>';
 const decor = '<div class="decor" aria-hidden="true">' + icon('paw') + '</div>';

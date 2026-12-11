@@ -37,7 +37,7 @@ test('fluxo da clínica com administração e dois tutores', { timeout: 15000 },
   const { address, request } = await launch(t);
   const html = await fetch(address);
   assert.equal(html.status, 200);
-  assert.match(await html.text(), /VittaVet/);
+  assert.match(await html.text(), /Casa dos Animais/);
   for (const file of ['app.js', 'styles.css', 'icons.js']) {
     assert.equal((await fetch(address + '/' + file)).status, 200);
   }

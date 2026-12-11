@@ -1,4 +1,4 @@
-# VittaVet
+# Casa dos Animais
 
 Sistema web para organizar a rotina de uma clínica veterinária e conectar a equipe aos tutores. A interface foi criada do zero em HTML, CSS e JavaScript. O servidor usa Node.js e o banco embarcado SQLite.
 
@@ -32,7 +32,7 @@ npm start
 ```
 
 1. Abra o endereço local exibido no terminal, normalmente http://localhost:3000.
-2. Entre com o e-mail `admin@vittavet.local` e a senha gerada no primeiro início.
+2. Entre com o e-mail e a senha exibidos no terminal na primeira execução.
 3. Em **Usuários**, cadastre uma conta com perfil **Tutor**. Em **Animais**, vincule o paciente a essa conta.
 4. Em outro navegador ou janela privativa, use a conta do tutor para solicitar uma consulta. Volte ao painel administrativo e abra a notificação no sino para confirmar a solicitação.
 

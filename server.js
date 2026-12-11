@@ -29,7 +29,7 @@ if (demo) {
 } else if (!get("SELECT id FROM users WHERE role = 'admin'")) {
   const credentials = process.env.ADMIN_PASSWORD || randomBytes(12).toString('base64url');
   if (credentials.length < 8) throw new Error('ADMIN_PASSWORD precisa ter ao menos 8 caracteres.');
-  const email = process.env.ADMIN_EMAIL || 'admin@vittavet.local';
+  const email = process.env.ADMIN_EMAIL || 'admin@casadosanimais.local';
   run('INSERT INTO users(name,email,password,role) VALUES (?,?,?,?)',
     'Administração', email, hashPassword(credentials), 'admin');
   console.log('Administrador inicial:', email);
