@@ -15,7 +15,7 @@ O cenário inclui uma conta de gestão, oito tutores, nove animais, 18 itens de 
 3. **Confirme como gestor.** Na primeira janela, abra o sino quando chegar a nova solicitação, selecione a consulta da Nina e confirme. No portal de Mariana, abra **Agendamentos** para mostrar o status atualizado.
 4. **Mostre o vínculo com o cliente.** Abra **Comunidade** e demonstre uma curtida ou comentário. Finalize com a proposta comercial: centralizar agenda, estoque, cadastro e contato com os tutores.
 
-Estudo acadêmico independente baseado em um estabelecimento de Parelhas/RN. A identidade proposta e a imagem ilustrativa foram criadas para a demonstração. [Referência local no inventário municipal](https://www.visiteparelhas.parelhas.rn.gov.br/INVENTARIOTURISTICOPARELHAS.pdf#page=136)
+O professor propôs o desenvolvimento de um sistema web no curso Técnico em Informática. O grupo escolheu a Casa dos Animais de Parelhas/RN, um estabelecimento real, para apresentar uma aplicação comercial do sistema. A identidade visual e a imagem ilustrativa foram desenvolvidas para a demonstração. [Referência local no inventário municipal](https://www.visiteparelhas.parelhas.rn.gov.br/INVENTARIOTURISTICOPARELHAS.pdf#page=136)
 
 ### Imagem da demonstração
 

@@ -68,7 +68,7 @@ function showLogin() {
     <div class="login-intro"><h1>${demo ? 'Cuidado que começa em casa.' : 'Cuidado que aproxima.'}</h1>
     <p>${demo ? 'Gestão veterinária, pet shop e comunidade de tutores em Parelhas.' : 'Acesse a agenda e a comunidade da clínica em um só lugar.'}</p></div>${demo ? '' : decor}
     </section><section class="login-pane"><form id="login"><div>
-    ${demo ? '<span class="demo-tag">Demonstração acadêmica</span>' : ''}
+    ${demo ? '<span class="demo-tag">Projeto do curso Técnico em Informática</span>' : ''}
     <h2>Entre na sua conta</h2><p class="muted">${demo ? 'Escolha um perfil de teste para explorar o sistema.' : 'Use as credenciais fornecidas pela clínica.'}</p></div>
     ${demo ? `<div class="demo-access">
       ${button('Acessar como gestor', 'demo-login', '', 'grid', 'data-role="admin"')}
@@ -77,7 +77,7 @@ function showLogin() {
     <label>E-mail<input name="email" type="email" autocomplete="username" placeholder="voce@exemplo.com" required maxlength="120"></label>
     <label>Senha<input name="password" type="password" autocomplete="current-password" placeholder="Sua senha" required maxlength="128"></label>
     <button type="submit" class="btn ${demo ? 'soft' : ''}">Entrar ${icon('arrow')}</button>
-    <p class="error" role="alert" hidden></p>${demo ? '<small class="demo-note">Estudo de caso independente com dados simulados.</small>' : ''}</form></section></main>`;
+    <p class="error" role="alert" hidden></p>${demo ? '<small class="demo-note">Demonstração com dados fictícios.</small>' : ''}</form></section></main>`;
 }
 
 function renderShell(options) {
